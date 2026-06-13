@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Marutee ATS — Candidate Update Window</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{
+  --navy:#0F2040;--blue:#1D6FEB;--blue-d:#1558C8;--blue-lt:#EBF2FF;
+  --teal:#0A8B7C;--teal-lt:#E4F5F3;
+  --green:#15803D;--green-lt:#DCFCE7;
+  --amber:#C47C00;--amber-lt:#FFF3CD;
+  --red:#C8271C;--red-lt:#FEE2E2;
+  --purple:#6D28D9;--purple-lt:#EDE9FE;
+  --slate:#F1F4F8;--slate2:#E4E9F0;--slate3:#C8D0DB;
+  --mid:#6B7A8D;--ink:#0C1824;--ink2:#1E3448;--ink3:#374151;--white:#FFFFFF;
+  --r:10px;--sh:0 1px 3px rgba(0,0,0,.07),0 4px 14px rgba(0,0,0,.05);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:'Inter',sans-serif;background:#eef1f5;min-height:100vh;color:var(--ink)}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--navy);padding:0 24px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.brand{display:flex;align-items:center;gap:9px}
+.bicon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;color:#fff}
+.bname{font-size:.9rem;font-weight:800;color:#fff}
+.user-pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);padding:4px 12px 4px 5px;border-radius:50px}
+.av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.63rem;font-weight:700;color:#fff}
+.uname{font-size:.78rem;font-weight:600;color:#fff}
+.urole{font-size:.65rem;color:rgba(255,255,255,.4)}
+
+/* ── LAYOUT ── */
+.page{max-width:860px;margin:0 auto;padding:24px 18px 60px}
+
+/* ── CANDIDATE SWITCHER ── */
+.cand-switcher{background:var(--white);border:1px solid var(--slate2);border-radius:var(--r);padding:14px 18px;margin-bottom:18px;box-shadow:var(--sh)}
+.cs-label{font-size:.72rem;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.cs-pills{display:flex;gap:8px;flex-wrap:wrap}
+.cs-pill{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:9px;border:1.5px solid var(--slate2);cursor:pointer;background:var(--white);transition:all .16s;font-family:'Inter',sans-serif}
+.cs-pill:hover{border-color:var(--blue);background:var(--blue-lt)}
+.cs-pill.active{border-color:var(--blue);background:var(--blue);color:#fff}
+.cs-pill.active .cp-name{color:#fff}
+.cs-pill.active .cp-meta{color:rgba(255,255,255,.65)}
+.cp-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:#fff;flex-shrink:0}
+.cp-name{font-size:.82rem;font-weight:700;color:var(--ink)}
+.cp-meta{font-size:.7rem;color:var(--mid)}
+
+/* ── CANDIDATE HEADER ── */
+.cand-banner{background:var(--navy);color:#fff;border-radius:var(--r);padding:16px 22px;margin-bottom:18px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.cb-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:800;flex-shrink:0}
+.cb-name{font-size:1rem;font-weight:800}
+.cb-meta{font-size:.74rem;opacity:.5;margin-top:2px}
+.cb-field{flex-shrink:0}
+.cb-lbl{font-size:.6rem;font-weight:700;opacity:.38;text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
+.cb-val{font-size:.82rem;font-weight:600}
+.cb-mono{font-family:'JetBrains Mono',monospace;font-size:.82rem}
+.step-pill{padding:4px 12px;border-radius:50px;font-size:.72rem;font-weight:700}
+
+/* ── PROGRESS BAR ── */
+.prog-wrap{margin-bottom:18px}
+.prog-bar-bg{height:7px;background:var(--slate2);border-radius:50px;overflow:hidden;margin-bottom:6px}
+.prog-bar-fill{height:100%;border-radius:50px;transition:width .5s ease;background:linear-gradient(90deg,var(--blue),var(--teal))}
+.prog-labels{display:flex;justify-content:space-between;font-size:.7rem;color:var(--mid)}
+.prog-pct{font-weight:700;color:var(--blue)}
+
+/* ── COUNTERS STRIP ── */
+.counters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.ctr-card{background:var(--white);border:1px solid var(--slate2);border-radius:8px;padding:10px 12px;text-align:center;box-shadow:var(--sh)}
+.ctr-n{font-size:1.35rem;font-weight:800;color:var(--ink);line-height:1}
+.ctr-l{font-size:.65rem;color:var(--mid);font-weight:600;margin-top:3px;line-height:1.3}
+
+/* ── STEP CONTAINER ── */
+.steps-wrap{display:flex;flex-direction:column;gap:0}
+
+/* ── INDIVIDUAL STEP ── */
+.step-row{display:flex;gap:0;margin-bottom:3px}
+.step-spine{display:flex;flex-direction:column;align-items:center;padding:0 14px;flex-shrink:0;width:52px}
+.step-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--slate3);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;color:var(--mid);position:relative;z-index:1;flex-shrink:0;transition:all .22s}
+.step-dot.done{background:var(--green);border-color:var(--green);color:#fff}
+.step-dot.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(29,111,235,.15)}
+.step-dot.stopped{background:var(--red-lt);border-color:var(--red);color:var(--red)}
+.step-line{flex:1;width:2px;min-height:12px;background:var(--slate2);margin:2px 0}
+.step-line.done{background:var(--green)}
+.step-line.hidden{display:none}
+.step-content{flex:1;padding-bottom:10px}
+.step-card{background:var(--white);border:1.5px solid var(--slate2);border-radius:var(--r);overflow:hidden;transition:all .18s;box-shadow:var(--sh)}
+.step-card.done{border-color:var(--green-lt)}
+.step-card.active-card{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,111,235,.1),var(--sh)}
+.step-card.stopped-card{border-color:var(--red-lt)}
+.step-card.pending-card{opacity:.55}
+.step-hdr{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;user-select:none;transition:background .15s}
+.step-card.done .step-hdr{background:var(--green-lt)}
+.step-card.active-card .step-hdr{background:var(--blue-lt)}
+.step-card.stopped-card .step-hdr{background:var(--red-lt)}
+.step-hdr:hover{filter:brightness(.97)}
+.step-title{font-size:.84rem;font-weight:700;color:var(--ink);flex:1}
+.step-status-badge{font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:50px}
+.ssb-done{background:var(--green-lt);color:var(--green)}
+.ssb-active{background:var(--blue-lt);color:var(--blue)}
+.ssb-stop{background:var(--red-lt);color:var(--red)}
+.ssb-skip{background:var(--purple-lt);color:var(--purple)}
+.ssb-pending{background:var(--slate);color:var(--mid)}
+.step-body{padding:14px 16px;background:var(--white);border-top:1px solid var(--slate2);display:none}
+.step-body.open{display:block}
+.step-result-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:6px;font-size:.78rem;font-weight:700;background:var(--green-lt);color:var(--green);margin-top:8px}
+
+/* ── WIDGETS ── */
+.fi,.fs,.fta{width:100%;padding:9px 12px;border:1.5px solid var(--slate2);border-radius:8px;font-size:.875rem;font-family:'Inter',sans-serif;color:var(--ink);background:var(--white);outline:none;transition:border-color .18s,box-shadow .18s}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,111,235,.1)}
+.fta{min-height:80px;resize:vertical;line-height:1.6}
+.flbl{font-size:.78rem;font-weight:600;color:var(--ink3);margin-bottom:5px;display:flex;align-items:center;gap:4px}
+.req{color:var(--red)}
+.fg{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tgl{display:flex;border:1.5px solid var(--slate2);border-radius:8px;overflow:hidden;width:fit-content}
+.to{padding:7px 18px;font-size:.82rem;font-weight:600;cursor:pointer;color:var(--mid);background:var(--white);border:none;font-family:'Inter',sans-serif;transition:all .18s}
+.to.on{background:var(--blue);color:#fff}
+.to.on-na{background:var(--purple);color:#fff}
+.hint{font-size:.73rem;color:var(--mid);margin-top:4px}
+
+/* ── STAR RATING ── */
+.stars{display:flex;gap:3px}
+.star{font-size:1.1rem;cursor:pointer;color:var(--slate3);transition:transform .1s,color .12s;line-height:1}
+.star.on{color:var(--amber)}
+.star:hover{transform:scale(1.18)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;border:none;font-family:'Inter',sans-serif;transition:all .16s;white-space:nowrap}
+.b-blue{background:var(--blue);color:#fff}
+.b-blue:hover{background:var(--blue-d);box-shadow:0 4px 12px rgba(29,111,235,.35)}
+.b-green{background:var(--green);color:#fff}
+.b-green:hover{background:#116833}
+.b-teal{background:var(--teal);color:#fff}
+.b-teal:hover{background:#077066}
+.b-red{background:var(--red);color:#fff}
+.b-red:hover{background:#a81f16}
+.b-out{background:var(--white);color:var(--ink3);border:1.5px solid var(--slate2)}
+.b-out:hover{border-color:var(--slate3);background:var(--slate)}
+.b-ghost{background:transparent;color:var(--mid);padding:6px 10px}
+.b-ghost:hover{background:var(--slate);color:var(--ink3)}
+.b-purple{background:var(--purple);color:#fff}
+.b-sm{padding:5px 12px;font-size:.77rem}
+.b-xs{padding:3px 8px;font-size:.7rem;border-radius:6px}
+
+/* ── QUICK SELECT ── */
+.qbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.qb{width:40px;height:40px;border-radius:8px;border:2px solid var(--slate2);background:var(--white);font-size:.88rem;font-weight:700;color:var(--mid);cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif}
+.qb:hover{border-color:var(--blue);color:var(--blue)}
+.qb.on{border-color:var(--blue);background:var(--blue);color:#fff}
+
+/* ── INTERVIEW FORM ── */
+.sc-row{display:flex;align-items:center;gap:12px;padding:9px 12px;background:var(--slate);border-radius:8px;margin-bottom:6px}
+.sc-label{flex:1;font-size:.8rem;font-weight:600;color:var(--ink3)}
+
+/* ── SECTION DIVIDERS ── */
+.section-divider{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-size:.72rem;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.07em}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:var(--slate2)}
+
+/* ── TOAST ── */
+.tc{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--white);border-radius:9px;padding:11px 16px;box-shadow:0 8px 28px rgba(0,0,0,.14);border-left:4px solid var(--green);font-size:.84rem;font-weight:600;color:var(--ink);max-width:300px;animation:tin .28s ease;pointer-events:auto}
+.toast.err{border-color:var(--red)}
+.toast.inf{border-color:var(--blue)}
+.toast.wrn{border-color:var(--amber)}
+@keyframes tin{from{transform:translateX(36px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ── SPIN ── */
+.spin{width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── TAG ── */
+.tag{display:inline-flex;padding:2px 8px;border-radius:50px;font-size:.67rem;font-weight:700}
+.t-blue{background:var(--blue-lt);color:var(--blue)}
+.t-teal{background:var(--teal-lt);color:var(--teal)}
+.t-green{background:var(--green-lt);color:var(--green)}
+.t-amber{background:var(--amber-lt);color:var(--amber)}
+.t-purple{background:var(--purple-lt);color:var(--purple)}
+.t-gray{background:var(--slate);color:var(--mid)}
+.t-red{background:var(--red-lt);color:var(--red)}
+
+@media(max-width:600px){
+  .counters{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+  .cs-pills{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="bicon">M</div>
+    <div><div class="bname">Marutee ATS</div></div>
+  </div>
+  <div class="user-pill">
+    <div class="av">PS</div>
+    <div><div class="uname">Priya Suresh</div><div class="urole">Sr. Recruiter — REQ-2025-0024</div></div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- TWO-LEVEL SWITCHER: REQ → Candidates -->
+  <div class="cand-switcher">
+    <!-- Level 1: REQ selector -->
+    <div class="cs-label">Requisition</div>
+    <div class="cs-pills" id="req-pills"></div>
+
+    <!-- Level 2: Candidates under selected REQ -->
+    <div id="cand-level" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--slate2)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+        <div class="cs-label" style="margin-bottom:0">Candidates</div>
+        <div id="req-context-tag" style="font-size:.74rem;font-weight:600;color:var(--blue);background:var(--blue-lt);padding:3px 10px;border-radius:50px"></div>
+      </div>
+      <div class="cs-pills" id="cand-pills"></div>
+    </div>
+  </div>
+
+  <!-- CANDIDATE BANNER -->
+  <div class="cand-banner" id="cand-banner">
+    <div class="cb-av" id="cb-av"></div>
+    <div style="flex:1;min-width:0">
+      <div class="cb-name" id="cb-name"></div>
+      <div class="cb-meta" id="cb-meta"></div>
+    </div>
+    <div class="cb-field"><div class="cb-lbl">Ref ID</div><div class="cb-mono" id="cb-ref"></div></div>
+    <div class="cb-field"><div class="cb-lbl">Phone</div><div class="cb-val" id="cb-phone"></div></div>
+    <div class="cb-field"><div class="cb-lbl">Email</div><div class="cb-val" id="cb-email"></div></div>
+    <div class="cb-field"><div class="cb-lbl">Current Step</div><div id="cb-step-pill"></div></div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="prog-wrap">
+    <div class="prog-bar-bg"><div class="prog-bar-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="prog-labels"><span>Step 1 — Start</span><span class="prog-pct" id="prog-label"></span><span>Step 19 — Joined</span></div>
+  </div>
+
+  <!-- COUNTERS -->
+  <div class="counters" id="counters-strip"></div>
+
+  <!-- 19 STEPS -->
+  <div class="steps-wrap" id="steps-wrap"></div>
+
+</div>
+
+<div class="tc" id="tc"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  REQUISITIONS DATA — candidates grouped by REQ number
+// ═══════════════════════════════════════════════════════════
+const REQUISITIONS = [
+  {
+    req: 'REQ-2025-0024',
+    role: 'Sr. React Developer',
+    client: 'Acme Technologies',
+    loc: 'India · Bangalore',
+    pri: 'High',
+    openings: 3,
+    status: 'WIP',
+    candidates: [
+      {
+        ref:'CND-001', name:'Rahul Verma',  initials:'RV', step:9,
+        exp:'6 yrs', edu:'B.Tech CSE', phone:'+91-98765-43210', email:'rahul@email.com',
+        stage:'active', color:'#1D6FEB',
+        history:{
+          1:{ result:'Shortlisted' },
+          3:{ flag:'AP' }, 4:{ result:'Pass' },
+          5:{ flag:'AP' },
+          6:{ decision:'PASS', attitudeRating:4, commRating:4, overallRating:4, techAnswers:[
+            {q:'Explain useMemo vs useCallback',verdict:'Answered confidently',stars:4},
+            {q:'Optimise a slow React component',verdict:'Answered confidently',stars:5},
+            {q:'Design a RESTful API',verdict:'Partially answered',stars:3},
+          ]},
+          7:{ flag:'NA' },
+        }
+      },
+      {
+        ref:'CND-002', name:'Anjali Singh', initials:'AS', step:2,
+        exp:'4 yrs', edu:'MCA', phone:'+91-91234-56780', email:'anjali@email.com',
+        stage:'rejected', color:'#C8271C',
+        history:{
+          1:{ result:'Rejected' },
+          2:{ notes:'CTC expectation too high for budget. Notice 60 days is a risk. Limited React Native — primarily web React.' },
+        }
+      },
+      {
+        ref:'CND-003', name:'Karthik Nair', initials:'KN', step:12,
+        exp:'7 yrs', edu:'B.E. IT', phone:'+91-88765-43200', email:'karthik@email.com',
+        stage:'active', color:'#0A8B7C',
+        history:{
+          1:{ result:'Shortlisted' },
+          3:{ flag:'NA' }, 5:{ flag:'AP' },
+          6:{ decision:'PASS', attitudeRating:5, commRating:4, overallRating:5 },
+          7:{ flag:'NA' },
+          9:{ clients:['Acme Technologies'] }, 10:{ result:'Shortlisted' },
+          11:{ date:'2025-07-15', time:'10:30' },
+        }
+      },
+      {
+        ref:'CND-004', name:'Divya Menon',  initials:'DM', step:10,
+        exp:'4 yrs', edu:'B.Tech CSE', phone:'+91-99887-65432', email:'divya@email.com',
+        stage:'active', color:'#6D28D9',
+        history:{
+          1:{ result:'Shortlisted' },
+          3:{ flag:'NA' }, 5:{ flag:'NA' }, 7:{ flag:'NA' },
+          9:{ clients:['Acme Technologies','TechNova Pvt Ltd'] },
+        }
+      },
+    ]
+  },
+  {
+    req: 'REQ-2025-0021',
+    role: 'Backend Engineer',
+    client: 'TechNova Pvt Ltd',
+    loc: 'India · Bangalore',
+    pri: 'Medium',
+    openings: 2,
+    status: 'WIP',
+    candidates: [
+      {
+        ref:'CND-050', name:'Deepak Verma', initials:'DV', step:5,
+        exp:'5 yrs', edu:'B.Tech CSE', phone:'+91-84000-77777', email:'deepak@email.com',
+        stage:'active', color:'#1D6FEB',
+        history:{ 1:{ result:'Shortlisted' }, 3:{ flag:'AP' }, 4:{ result:'Pass' } }
+      },
+      {
+        ref:'CND-051', name:'Sunita Rao',   initials:'SR', step:3,
+        exp:'4 yrs', edu:'MCA', phone:'+91-83000-88888', email:'sunita@email.com',
+        stage:'active', color:'#0A8B7C',
+        history:{ 1:{ result:'Shortlisted' } }
+      },
+      {
+        ref:'CND-052', name:'Amit Kapoor',  initials:'AK', step:2,
+        exp:'3 yrs', edu:'B.Tech IT', phone:'+91-82000-99999', email:'amit@email.com',
+        stage:'rejected', color:'#C8271C',
+        history:{ 1:{ result:'Rejected' }, 2:{ notes:'Only 3 years experience. No Node.js production exposure. Communication weak.' } }
+      },
+    ]
+  },
+  {
+    req: 'REQ-2025-0019',
+    role: 'Full Stack Developer',
+    client: 'HealthBridge India',
+    loc: 'India · Mumbai',
+    pri: 'High',
+    openings: 2,
+    status: 'WIP',
+    candidates: [
+      {
+        ref:'CND-007', name:'Sanjay Pillai', initials:'SP', step:9,
+        exp:'5 yrs', edu:'B.Tech IT', phone:'+91-97654-32100', email:'sanjay@email.com',
+        stage:'active', color:'#6D28D9',
+        history:{
+          1:{ result:'Shortlisted' }, 3:{ flag:'NA' }, 5:{ flag:'AP' },
+          6:{ decision:'PASS', attitudeRating:4, commRating:5, overallRating:4 },
+          7:{ flag:'NA' },
+        }
+      },
+      {
+        ref:'CND-008', name:'Neha Joshi',    initials:'NJ', step:1,
+        exp:'3 yrs', edu:'BCA', phone:'+91-86543-21000', email:'neha@email.com',
+        stage:'active', color:'#C47C00',
+        history:{}
+      },
+    ]
+  },
+];
+
+const CLIENTS = ['Acme Technologies','TechNova Pvt Ltd','GlobalFinance Ltd','HealthBridge India'];
+
+// All open positions the recruiter is working — for role re-assignment in Step 1
+const OPEN_JOBS = REQUISITIONS.map((r, i) => ({
+  req: r.req, role: r.role, client: r.client, loc: r.loc, current: i === 0
+}));
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let currentReq  = null;   // selected REQUISITIONS entry
+let current     = null;   // selected candidate within that req
+
+// ═══════════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+function toast(msg, type='') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' '+type : '');
+  t.textContent = msg;
+  $('tc').appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity .4s'; }, 3200);
+  setTimeout(() => t.remove(), 3700);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT — TWO-LEVEL SWITCHER (REQ → Candidates)
+// ═══════════════════════════════════════════════════════════
+function init() {
+  // ── Level 1: Render REQ pills ──────────────────────────────
+  const STATUS_COLOR = { WIP:'#0A8B7C', ON_HOLD:'#C47C00', PENDING_ACCEPT:'#C8271C' };
+  $('req-pills').innerHTML = REQUISITIONS.map(r => {
+    const filled   = r.candidates.filter(c=>c.stage==='joined').length;
+    const active   = r.candidates.filter(c=>c.stage==='active').length;
+    const rejected = r.candidates.filter(c=>c.stage==='rejected').length;
+    const dot = STATUS_COLOR[r.status] || '#6B7A8D';
+    return `<button class="cs-pill" id="req-pill-${r.req}" onclick="selectReq('${r.req}')">
+      <div style="width:8px;height:8px;border-radius:50%;background:${dot};flex-shrink:0"></div>
+      <div>
+        <div class="cp-name" style="font-family:'JetBrains Mono',monospace;font-size:.76rem">${r.req}</div>
+        <div class="cp-meta">${r.role} · ${r.candidates.length} candidate${r.candidates.length!==1?'s':''}</div>
+      </div>
+    </button>`;
+  }).join('');
+
+  // Auto-select first REQ
+  selectReq(REQUISITIONS[0].req);
+}
+
+function selectReq(req) {
+  currentReq = REQUISITIONS.find(r => r.req === req);
+  if(!currentReq) return;
+
+  // Highlight selected REQ pill
+  document.querySelectorAll('.cs-pill[id^="req-pill-"]').forEach(p => p.classList.remove('active'));
+  $('req-pill-'+req).classList.add('active');
+
+  // Update OPEN_JOBS current marker to match selected REQ
+  OPEN_JOBS.forEach(j => j.current = j.req === req);
+
+  // Render candidate pills for this REQ
+  const cands = currentReq.candidates;
+  $('req-context-tag').textContent = `${currentReq.role} · ${currentReq.client}`;
+  $('cand-level').style.display = 'block';
+
+  $('cand-pills').innerHTML = cands.map(c => {
+    const stageLabel = { active:'Step '+c.step+' / 19', rejected:'Rejected', joined:'Joined' }[c.stage] || c.stage;
+    const stageDot   = { active:'var(--blue)', rejected:'var(--red)', joined:'var(--green)' }[c.stage] || 'var(--mid)';
+    return `<button class="cs-pill" id="pill-${c.ref}" onclick="selectCandidate('${c.ref}')">
+      <div class="cp-av" style="background:${c.color}">${c.initials}</div>
+      <div>
+        <div class="cp-name">${c.name}</div>
+        <div class="cp-meta" style="display:flex;align-items:center;gap:4px">
+          <span style="width:6px;height:6px;border-radius:50%;background:${stageDot};flex-shrink:0"></span>
+          ${c.exp} · ${stageLabel}
+        </div>
+      </div>
+    </button>`;
+  }).join('');
+
+  // Auto-select first candidate
+  if(cands.length) selectCandidate(cands[0].ref);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SELECT CANDIDATE (within current req)
+// ═══════════════════════════════════════════════════════════
+function selectCandidate(ref) {
+  if(!currentReq) return;
+  current = currentReq.candidates.find(c => c.ref === ref);
+  if(!current) return;
+
+  // Update pills
+  document.querySelectorAll('.cs-pill').forEach(p => p.classList.remove('active'));
+  $('pill-'+ref).classList.add('active');
+
+  // Banner
+  $('cb-av').textContent    = current.initials;
+  $('cb-av').style.background = `linear-gradient(135deg,${current.color},${current.color}99)`;
+  $('cb-name').textContent  = current.name;
+  $('cb-meta').textContent  = current.exp + ' · ' + current.edu + ' · ' + (currentReq ? currentReq.role + ' @ ' + currentReq.client : '');
+  $('cb-ref').textContent   = current.ref;
+  $('cb-phone').textContent = current.phone;
+  $('cb-email').textContent = current.email;
+
+  const STEP_LABELS = {active:'In Progress',rejected:'Rejected',joined:'Joined',pending:'Awaiting'};
+  const STEP_COLORS = {active:'background:var(--blue-lt);color:var(--blue)',rejected:'background:var(--red-lt);color:var(--red)',joined:'background:var(--green-lt);color:var(--green)',pending:'background:var(--amber-lt);color:var(--amber)'};
+  $('cb-step-pill').innerHTML = `<div class="step-pill" style="${STEP_COLORS[current.stage]||STEP_COLORS.pending}">Step ${current.step} of 19 · ${STEP_LABELS[current.stage]||current.stage}</div>`;
+
+  // Progress
+  const pct = Math.round((current.step / 19) * 100);
+  const pctDisp = current.stage === 'rejected' ? pct : pct;
+  $('prog-fill').style.width  = pct + '%';
+  $('prog-fill').style.background = current.stage === 'rejected' ? 'var(--red)' : current.stage === 'joined' ? 'var(--green)' : 'linear-gradient(90deg,var(--blue),var(--teal))';
+  $('prog-label').textContent = `Step ${current.step} of 19 (${pct}%)`;
+
+  // Counters
+  renderCounters();
+
+  // Steps
+  renderSteps();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  COUNTERS
+// ═══════════════════════════════════════════════════════════
+function renderCounters() {
+  const allCands = currentReq ? currentReq.candidates : [];
+  const data = [
+    [allCands.filter(c=>c.stage!=='rejected').length, 'Shortlisted by Recruiter', 'var(--blue)'],
+    [allCands.filter(c=>c.stage==='rejected').length,  'Rejected by Recruiter',   'var(--red)'],
+    [allCands.filter(c=>c.step>=9).length,             'Proposed to Client',       'var(--purple)'],
+    [allCands.filter(c=>c.step>=10&&c.stage!=='rejected').length, 'Client Shortlisted', 'var(--teal)'],
+  ];
+  $('counters-strip').innerHTML = data.map(([n,l,col]) =>
+    `<div class="ctr-card"><div class="ctr-n" style="color:${col}">${n}</div><div class="ctr-l">${l}</div></div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  STEP DEFINITIONS
+// ═══════════════════════════════════════════════════════════
+const STEP_DEFS = [
+  { n:1,  label:'Position Selection',               group:'Recruiter Screen',  type:'decision' },
+  { n:2,  label:'Rejection Notes',                  group:'Recruiter Screen',  type:'rejection_notes', stop:true },
+  { n:3,  label:'Psychometric Test Flag',            group:'Internal Screening',type:'apna', nextAP:4, nextNA:5 },
+  { n:4,  label:'Psychometric Result',               group:'Internal Screening',type:'result3' },
+  { n:5,  label:'Internal Technical Interview Flag', group:'Internal Screening',type:'apna', nextAP:6, nextNA:7 },
+  { n:6,  label:'Internal Technical Interview',      group:'Internal Screening',type:'interview_form' },
+  { n:7,  label:'Internal Tool Test Flag',           group:'Internal Screening',type:'apna', nextAP:8, nextNA:9 },
+  { n:8,  label:'Internal Tool Test Result',         group:'Internal Screening',type:'result3' },
+  { n:9,  label:'Propose to Clients',                group:'Client Stage',      type:'multiselect' },
+  { n:10, label:'Client Feedback',                   group:'Client Stage',      type:'client_feedback' },
+  { n:11, label:'Client Interview Scheduling',        group:'Client Stage',      type:'schedule' },
+  { n:12, label:'Client Interview Result',            group:'Client Stage',      type:'result3' },
+  { n:13, label:'Marutee HR Scheduling',             group:'Offer Stage',       type:'schedule' },
+  { n:14, label:'Marutee HR Result',                 group:'Offer Stage',       type:'result2' },
+  { n:15, label:'Client Rate Discussion',            group:'Offer Stage',       type:'status3' },
+  { n:16, label:'Candidate Salary Negotiation',      group:'Offer Stage',       type:'status3' },
+  { n:17, label:'Final Offer Response',              group:'Offer Stage',       type:'offer' },
+  { n:18, label:'Target Joining Date',               group:'Onboarding',        type:'date_pick' },
+  { n:19, label:'Final Status',                      group:'Onboarding',        type:'final_status' },
+];
+const GROUPS = ['Recruiter Screen','Internal Screening','Client Stage','Offer Stage','Onboarding'];
+const GROUP_COLORS = {
+  'Recruiter Screen':   ['var(--blue-lt)',  'var(--blue)'],
+  'Internal Screening': ['var(--teal-lt)',  'var(--teal)'],
+  'Client Stage':       ['var(--purple-lt)','var(--purple)'],
+  'Offer Stage':        ['var(--amber-lt)', 'var(--amber)'],
+  'Onboarding':         ['var(--green-lt)', 'var(--green)'],
+};
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER ALL STEPS
+// ═══════════════════════════════════════════════════════════
+function renderSteps() {
+  const wrap = $('steps-wrap');
+  wrap.innerHTML = '';
+
+  let lastGroup = null;
+  STEP_DEFS.forEach((s, idx) => {
+    const c   = current;
+    const hist = c.history[s.n] || {};
+    const isDone    = s.n < c.step;
+    const isActive  = s.n === c.step;
+    const isStopped = s.n === 2 && c.stage === 'rejected';
+    const isSkipped = isStepSkipped(s, c);
+    const isPending = !isDone && !isActive && !isStopped && !isSkipped;
+    const isLast    = idx === STEP_DEFS.length - 1;
+
+    // Group divider
+    if(s.group !== lastGroup) {
+      const [gbg, gcol] = GROUP_COLORS[s.group] || ['var(--slate)','var(--mid)'];
+      const div = document.createElement('div');
+      div.className = 'section-divider';
+      div.innerHTML = `<span style="background:${gbg};color:${gcol};padding:3px 10px;border-radius:50px">${s.group}</span>`;
+      wrap.appendChild(div);
+      lastGroup = s.group;
+    }
+
+    // Dot state
+    let dotCls = '', lineCls = '';
+    if(isDone || isStopped)    { dotCls='done'; lineCls='done'; }
+    else if(isActive)          { dotCls='active'; }
+    else if(isSkipped)         { dotCls='done'; lineCls='done'; }
+
+    // Card state
+    let cardCls = 'step-card';
+    let badgeHtml = '';
+    if(isDone)         { cardCls+=' done';          badgeHtml=`<span class="step-status-badge ssb-done">✓ Done</span>`; }
+    else if(isActive)  { cardCls+=' active-card';   badgeHtml=`<span class="step-status-badge ssb-active">● Active</span>`; }
+    else if(isStopped) { cardCls+=' stopped-card';  badgeHtml=`<span class="step-status-badge ssb-stop">✕ Stopped</span>`; }
+    else if(isSkipped) { cardCls+=' done';           badgeHtml=`<span class="step-status-badge ssb-skip">↷ Skipped</span>`; }
+    else               { cardCls+=' pending-card';   badgeHtml=`<span class="step-status-badge ssb-pending">Pending</span>`; }
+
+    const dotIcon = isDone||isSkipped ? '✓' : isStopped ? '✕' : s.n;
+
+    // Build row
+    const row = document.createElement('div');
+    row.className = 'step-row';
+    row.id = 'step-row-'+s.n;
+
+    // Body content
+    const bodyOpen = (isDone || isActive || isStopped) ? 'open' : '';
+    const bodyHtml = buildBody(s, c, isDone, isActive, isStopped, isSkipped, hist);
+
+    row.innerHTML = `
+      <div class="step-spine">
+        <div class="step-dot ${dotCls}" id="sdot-${s.n}">${dotIcon}</div>
+        <div class="step-line ${lineCls} ${isLast?'hidden':''}" id="sline-${s.n}"></div>
+      </div>
+      <div class="step-content">
+        <div class="${cardCls}" id="scard-${s.n}">
+          <div class="step-hdr" onclick="toggleStep(${s.n})">
+            <span class="step-title">Step ${s.n} — ${s.label}</span>
+            ${badgeHtml}
+            <span style="color:var(--mid);font-size:.75rem;margin-left:8px" id="stog-${s.n}">${bodyOpen?'▲':'▼'}</span>
+          </div>
+          <div class="step-body ${bodyOpen}" id="sbody-${s.n}">${bodyHtml}</div>
+        </div>
+      </div>`;
+    wrap.appendChild(row);
+  });
+}
+
+function isStepSkipped(s, c) {
+  const h = c.history;
+  // AP/NA skip logic
+  if(s.n===4 && h[3] && h[3].flag==='NA') return true;
+  if(s.n===6 && h[5] && h[5].flag==='NA') return true;
+  if(s.n===8 && h[7] && h[7].flag==='NA') return true;
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TOGGLE STEP
+// ═══════════════════════════════════════════════════════════
+function toggleStep(n) {
+  const body = $('sbody-'+n);
+  const tog  = $('stog-'+n);
+  const open = body.classList.contains('open');
+  body.classList.toggle('open', !open);
+  tog.textContent = open ? '▼' : '▲';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BUILD STEP BODY
+// ═══════════════════════════════════════════════════════════
+function buildBody(s, c, isDone, isActive, isStopped, isSkipped, hist) {
+  const ro = isDone || isStopped || isSkipped;  // read-only
+
+  if(isSkipped) return `<div style="font-size:.8rem;color:var(--purple);font-style:italic;padding:4px 0">↷ Skipped — set as Not Applicable at Step ${s.n-1}.</div>`;
+  if(isPending(isDone,isActive,isStopped,isSkipped)) return `<div style="font-size:.78rem;color:var(--mid);padding:4px 0">Awaiting completion of previous steps.</div>`;
+
+  switch(s.type) {
+
+    case 'decision': {
+      const res      = hist.result || '';
+      const assigned = hist.assignedJob || OPEN_JOBS.find(j=>j.current);
+      const jobOpts  = OPEN_JOBS.map(j =>
+        `<option value="${j.req}" ${assigned && assigned.req===j.req?'selected':''}>
+          ${j.role} — ${j.client} · ${j.loc}${j.current?' (original)':''}
+        </option>`
+      ).join('');
+      const undoBtn = (res==='Rejected' && !ro)
+        ? `<button class="btn b-out b-sm" onclick="undoRejection()" style="margin-top:10px;color:var(--blue);border-color:var(--blue)">↩ Undo Rejection — Reopen Pipeline</button>`
+        : '';
+      return `
+        <div class="fg">
+          <div class="flbl">Position being evaluated for <span class="req">*</span></div>
+          <div class="hint" style="margin-bottom:8px">Defaults to the role this candidate was added to. Reassign here if they are a stronger fit for a different open position you are working on.</div>
+          <select class="fs" id="s1-role" ${ro?'disabled':''} style="max-width:100%" onchange="previewJobChange(this)">
+            ${jobOpts}
+          </select>
+          <div id="s1-job-preview" style="display:none;margin-top:8px;background:var(--blue-lt);border-radius:8px;padding:9px 13px;font-size:.79rem;color:var(--blue)"></div>
+        </div>
+        ${!ro ? `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <button class="btn b-teal b-sm" style="${res==='Shortlisted'?'outline:3px solid var(--teal);outline-offset:2px':''}" onclick="recordStep1('Shortlisted')">✓ Shortlist for this Role</button>
+          <button class="btn b-red b-sm"  style="${res==='Rejected'?'outline:3px solid var(--red);outline-offset:2px':''}"   onclick="recordStep1('Rejected')">✕ Not a Fit for any Role</button>
+        </div>` : ''}
+        ${res ? `<div class="step-result-chip" style="${res==='Rejected'?'background:var(--red-lt);color:var(--red)':''}">
+          ${res==='Shortlisted'?'✓ Shortlisted for':'✕ Not a Fit'} ${assigned?assigned.role:'this role'}
+        </div>` : ''}
+        ${undoBtn}`;
+    }
+
+    case 'rejection_notes': {
+      const notes = hist.notes || '';
+      return `
+        <div class="fg">
+          <div class="flbl">Rejection details <span class="req">*</span></div>
+          <div class="hint" style="margin-bottom:6px">Record CTC, Notice Period, Communication, and Technical reasons — helps other recruiters save time</div>
+          <textarea class="fta" id="s2-notes" ${ro?'disabled':''} placeholder="CTC: __ · Notice: __ · Communication: __ · Technical: __">${notes}</textarea>
+        </div>
+        ${!ro ? `<button class="btn b-red b-sm" onclick="saveRejection()">Save Rejection Notes</button>` : ''}
+        ${ro && notes ? `<div class="step-result-chip">📝 Notes recorded</div>` : ''}`;
+    }
+
+    case 'apna': {
+      const flag = hist.flag || '';
+      return `
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+          <div class="tgl">
+            <button class="to b-sm ${flag==='AP'?'on':''}" ${ro?'disabled':''} onclick="setAPNA(${s.n},'AP',${s.nextAP},${s.nextNA})">Applicable (AP)</button>
+            <button class="to b-sm on-na ${flag==='NA'?'on-na on':''}" ${ro?'disabled':''} onclick="setAPNA(${s.n},'NA',${s.nextAP},${s.nextNA})">Not Applicable (NA)</button>
+          </div>
+          
+        </div>
+        ${flag ? `<div class="step-result-chip">${flag==='AP'?'✓ Applicable':'↷ Not Applicable — skipped'}</div>` : ''}`;
+    }
+
+    case 'result3': {
+      const res = hist.result || '';
+      const opts = ['Pass','Fail','Did Not Attend'];
+      return `
+        <select class="fs" id="s${s.n}-result" ${ro?'disabled':''} style="max-width:240px"
+          onchange="updateResult(${s.n},this.value)">
+          <option value="">— Select result —</option>
+          ${opts.map(o=>`<option ${res===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+        ${!ro ? `<div style="margin-top:10px"><button class="btn b-blue b-sm" onclick="saveResult(${s.n})">Save Result</button></div>` : ''}
+        ${res ? `<div class="step-result-chip" style="${res==='Pass'?'':'background:var(--red-lt);color:var(--red)'}">${res==='Pass'?'✓ ':res==='Fail'?'✕ ':'⊘ '}${res}</div>` : ''}`;
+    }
+
+    case 'result2': {
+      const res = hist.result || '';
+      return `
+        <div class="tgl" style="margin-bottom:10px">
+          <button class="btn b-sm ${res==='Pass'?'b-green':'b-out'}" onclick="saveResult2(${s.n},'Pass')" ${ro?'disabled':''}>✓ Pass</button>
+          <button class="btn b-sm ${res==='Fail'?'b-red':'b-out'}" onclick="saveResult2(${s.n},'Fail')" ${ro?'disabled':''}>✕ Fail</button>
+        </div>
+        ${res ? `<div class="step-result-chip" style="${res!=='Pass'?'background:var(--red-lt);color:var(--red)':''}">${res==='Pass'?'✓ Pass':'✕ Fail'}</div>` : ''}`;
+    }
+
+    case 'interview_form': {
+      const dec = hist.decision || '';
+      if(dec==='PASS'||dec==='FAIL') {
+        return buildInterviewSummary(hist);
+      }
+      return `
+        <div style="background:var(--blue-lt);border-radius:8px;padding:14px 16px;margin-bottom:14px">
+          <div style="font-size:.84rem;font-weight:700;color:var(--blue);margin-bottom:4px">📋 Candidate Interview Form</div>
+          <div style="font-size:.78rem;color:var(--mid)">Complete the structured interview assessment — attitude, communication, HR questions, and your prepared technical questions.</div>
+        </div>
+        ${buildInterviewForm(s.n, c)}`;
+    }
+
+    case 'multiselect': {
+      const sel = hist.clients || [];
+      return `
+        <div class="fg">
+          <div class="flbl">Select clients to pitch to <span class="req">*</span></div>
+          <div class="hint" style="margin-bottom:8px">Select one or more — candidate can be pitched to multiple clients simultaneously</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px" id="client-checks">
+            ${CLIENTS.map(cl => `
+              <label style="display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;border:1.5px solid ${sel.includes(cl)?'var(--blue)':'var(--slate2)'};background:${sel.includes(cl)?'var(--blue-lt)':'var(--white)'};cursor:pointer;font-size:.82rem;font-weight:600;transition:all .15s">
+                <input type="checkbox" ${sel.includes(cl)?'checked':''} value="${cl}" ${ro?'disabled':''} onchange="updateClientCheck(this)" style="accent-color:var(--blue);width:14px;height:14px">
+                ${cl}
+              </label>`).join('')}
+          </div>
+          ${!ro?`<button class="btn b-blue b-sm" onclick="savePropose()">Propose to Client(s) →</button>`:''}
+        </div>
+        ${sel.length?`<div class="step-result-chip">✓ Proposed to: ${sel.join(', ')}</div>`:''}`;
+    }
+
+    case 'client_feedback': {
+      const res = hist.result || '';
+      return `
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn b-teal b-sm" ${ro?'disabled':''} onclick="saveClientFeedback('Shortlisted')"
+            style="${res==='Shortlisted'?'outline:3px solid var(--teal);outline-offset:2px':''}">✓ Shortlisted by Client</button>
+          <button class="btn b-red b-sm"  ${ro?'disabled':''} onclick="saveClientFeedback('Rejected')"
+            style="${res==='Rejected'?'outline:3px solid var(--red);outline-offset:2px':''}">✕ Rejected by Client</button>
+        </div>
+        ${res?`<div class="step-result-chip" style="${res!=='Shortlisted'?'background:var(--red-lt);color:var(--red)':''}">${res==='Shortlisted'?'✓ Client Shortlisted':'✕ Client Rejected'}</div>`:''}`;
+    }
+
+    case 'schedule': {
+      const dt = hist.date || ''; const tm = hist.time || '10:00';
+      const label = s.n === 11 ? 'Client Interview' : 'Marutee HR Interview';
+      return `
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="fg"><div class="flbl">Date <span class="req">*</span></div>
+            <input class="fi" type="date" id="s${s.n}-date" value="${dt}" ${ro?'disabled':''}></div>
+          <div class="fg"><div class="flbl">Time <span class="req">*</span></div>
+            <input class="fi" type="time" id="s${s.n}-time" value="${tm}" ${ro?'disabled':''}></div>
+        </div>
+        ${!ro?`<button class="btn b-blue b-sm" onclick="saveSchedule(${s.n})">Schedule ${label} →</button>`:''}
+        ${dt?`<div class="step-result-chip">📅 Scheduled: ${formatDate(dt)} at ${tm}</div>`:''}`;
+    }
+
+    case 'status3': {
+      const st = hist.status || '';
+      const opts = ['In Progress','Approved','Not Approved'];
+      return `
+        <select class="fs" style="max-width:240px" ${ro?'disabled':''} id="s${s.n}-status"
+          onchange="">
+          <option value="">— Select status —</option>
+          ${opts.map(o=>`<option ${st===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+        ${!ro?`<div style="margin-top:10px"><button class="btn b-blue b-sm" onclick="saveStatus(${s.n})">Save Status</button></div>`:''}
+        ${st?`<div class="step-result-chip" style="${st==='Not Approved'?'background:var(--red-lt);color:var(--red)':st==='In Progress'?'background:var(--amber-lt);color:var(--amber)':''}">${st}</div>`:''}`;
+    }
+
+    case 'offer': {
+      const res = hist.result || ''; const reason = hist.reason || '';
+      return `
+        <div class="fg">
+          <div class="flbl">Final offer response <span class="req">*</span></div>
+          <select class="fs" id="s17-res" style="max-width:260px" ${ro?'disabled':''}
+            onchange="document.getElementById('s17-reason-wrap').style.display=this.value==='No — Rejected'||this.value==='Dropped'?'block':'none'">
+            <option value="">— Select —</option>
+            <option ${res==='Yes — Accepted'?'selected':''}>Yes — Accepted</option>
+            <option ${res==='No — Rejected'?'selected':''}>No — Rejected</option>
+            <option ${res==='Dropped'?'selected':''}>Dropped</option>
+          </select>
+        </div>
+        <div id="s17-reason-wrap" style="display:${res==='No — Rejected'||res==='Dropped'?'block':'none'};margin-bottom:10px">
+          <div class="flbl">Reason <span class="req">*</span></div>
+          <textarea class="fta" id="s17-reason" ${ro?'disabled':''} placeholder="Why did the candidate reject or drop?">${reason}</textarea>
+        </div>
+        ${!ro?`<button class="btn b-blue b-sm" onclick="saveOffer()">Save Response</button>`:''}
+        ${res?`<div class="step-result-chip" style="${res!=='Yes — Accepted'?'background:var(--red-lt);color:var(--red)':''}">${res}</div>`:''}`;
+    }
+
+    case 'date_pick': {
+      const dt = hist.date || '';
+      return `
+        <div class="fg"><div class="flbl">Target joining date <span class="req">*</span></div>
+          <input class="fi" type="date" id="s18-date" value="${dt}" style="max-width:220px" ${ro?'disabled':''}></div>
+        ${!ro?`<button class="btn b-blue b-sm" onclick="saveJoiningDate()">Confirm Date</button>`:''}
+        ${dt?`<div class="step-result-chip">📅 Target joining: ${formatDate(dt)}</div>`:''}`;
+    }
+
+    case 'final_status': {
+      const st = hist.status || '';
+      return `
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <button class="btn b-sm b-green" ${ro?'disabled':''} onclick="saveFinalStatus('Joined')"
+            style="${st==='Joined'?'outline:3px solid var(--green);outline-offset:2px':''}" >✓ Joined</button>
+          <button class="btn b-sm b-out"   ${ro?'disabled':''} onclick="saveFinalStatus('Yet to Join')"
+            style="${st==='Yet to Join'?'outline:3px solid var(--blue);outline-offset:2px':''}">🕐 Yet to Join</button>
+          <button class="btn b-sm b-red"   ${ro?'disabled':''} onclick="saveFinalStatus('Backout')"
+            style="${st==='Backout'?'outline:3px solid var(--red);outline-offset:2px':''}">↩ Backout</button>
+        </div>
+        ${st?`<div class="step-result-chip" style="${st==='Joined'?'':'background:var(--amber-lt);color:var(--amber)'}">🎉 ${st}</div>`:''}`;
+    }
+
+    default: return `<div style="font-size:.78rem;color:var(--mid)">Widget for this step type.</div>`;
+  }
+}
+
+function isPending(isDone,isActive,isStopped,isSkipped){return !isDone&&!isActive&&!isStopped&&!isSkipped;}
+
+// ═══════════════════════════════════════════════════════════
+//  INTERVIEW FORM BUILDER
+// ═══════════════════════════════════════════════════════════
+const TECH_QS_DEMO = [
+  { text:'Explain the difference between useMemo and useCallback in React.',   cat:'Core Skill',    diff:'Hard' },
+  { text:'How would you optimise a slow-loading React component?',             cat:'Framework',     diff:'Hard' },
+  { text:'Describe how you would design a RESTful API for a booking system.',  cat:'Problem Solving',diff:'Medium' },
+  { text:'What is your approach to writing unit tests for async functions?',   cat:'Best Practices',diff:'Medium' },
+  { text:'Walk me through your most complex recent project.',                   cat:'Scenario',      diff:'Hard' },
+];
+
+function buildInterviewForm(sn, c) {
+  return `
+  <div id="if-form">
+    <!-- S1: Attitude -->
+    <div style="background:var(--slate);border-radius:8px;padding:14px;margin-bottom:12px">
+      <div style="font-size:.8rem;font-weight:700;color:var(--navy);margin-bottom:10px">🤝 Section 1 — Attitude &amp; Professionalism</div>
+      ${[['Overall Attitude & Positivity','if-att1'],['Punctuality & Preparedness','if-att2'],['Professionalism & Presentation','if-att3'],['Eagerness to Learn','if-att4']].map(([lbl,id])=>`
+      <div class="sc-row">
+        <div class="sc-label">${lbl}</div>
+        <div class="stars" id="${id}">
+          ${[1,2,3,4,5].map(n=>`<span class="star" onclick="starRate('${id}',${n})">★</span>`).join('')}
+        </div>
+        <select class="fs" style="width:140px;padding:5px 8px;font-size:.75rem">
+          <option>— Rating —</option><option>Excellent</option><option>Good</option><option>Average</option><option>Below Average</option><option>Poor</option>
+        </select>
+      </div>`).join('')}
+      <div class="fg" style="margin-top:10px"><div class="flbl">Attitude Notes</div>
+        <textarea class="fta" style="min-height:55px" placeholder="Observations about attitude, energy, professionalism…"></textarea></div>
+    </div>
+
+    <!-- S2: Communication -->
+    <div style="background:var(--slate);border-radius:8px;padding:14px;margin-bottom:12px">
+      <div style="font-size:.8rem;font-weight:700;color:var(--navy);margin-bottom:10px">🗣️ Section 2 — Communication</div>
+      ${[['English Fluency (Spoken)','if-com1'],['Clarity & Articulation','if-com2'],['Active Listening','if-com3']].map(([lbl,id])=>`
+      <div class="sc-row">
+        <div class="sc-label">${lbl}</div>
+        <div class="stars" id="${id}">
+          ${[1,2,3,4,5].map(n=>`<span class="star" onclick="starRate('${id}',${n})">★</span>`).join('')}
+        </div>
+        <select class="fs" style="width:140px;padding:5px 8px;font-size:.75rem">
+          <option>— Rating —</option><option>Fluent</option><option>Professional</option><option>Conversational</option><option>Basic</option><option>Poor</option>
+        </select>
+      </div>`).join('')}
+      <div class="fg" style="margin-top:10px"><div class="flbl">Communication Notes</div>
+        <textarea class="fta" style="min-height:50px" placeholder="Accent, confidence, articulation notes…"></textarea></div>
+    </div>
+
+    <!-- S3: HR Questions -->
+    <div style="background:var(--slate);border-radius:8px;padding:14px;margin-bottom:12px">
+      <div style="font-size:.8rem;font-weight:700;color:var(--navy);margin-bottom:10px">💬 Section 3 — General &amp; HR Questions</div>
+      <div class="grid2">
+        <div class="fg"><div class="flbl">Current CTC</div><input class="fi" placeholder="e.g. 14 LPA"></div>
+        <div class="fg"><div class="flbl">Expected CTC</div><input class="fi" placeholder="e.g. 18–20 LPA"></div>
+        <div class="fg"><div class="flbl">Notice Period</div>
+          <select class="fs"><option>—</option><option>Immediate</option><option>15 days</option><option>30 days</option><option>45 days</option><option>60 days</option><option>90 days</option></select></div>
+        <div class="fg"><div class="flbl">Competing Offers</div>
+          <select class="fs"><option>No other offers</option><option>1 offer in hand</option><option>2+ offers</option><option>Expected soon</option></select></div>
+        <div class="fg"><div class="flbl">Open to Relocation</div>
+          <select class="fs"><option>Yes — fully open</option><option>Yes — with conditions</option><option>No — location only</option></select></div>
+        <div class="fg"><div class="flbl">Work Mode Preference</div>
+          <select class="fs"><option>On-site</option><option>Hybrid</option><option>Remote</option><option>Flexible</option></select></div>
+        <div class="fg" style="grid-column:1/-1"><div class="flbl">Reason for Leaving</div>
+          <textarea class="fta" style="min-height:50px" placeholder="Candidate's stated reason for wanting to move…"></textarea></div>
+        <div class="fg" style="grid-column:1/-1"><div class="flbl">Why interested in this role?</div>
+          <textarea class="fta" style="min-height:50px" placeholder="Candidate's motivation and interest in this opportunity…"></textarea></div>
+      </div>
+    </div>
+
+    <!-- S4: Technical Questions -->
+    <div style="background:var(--slate);border-radius:8px;padding:14px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <span style="font-size:.8rem;font-weight:700;color:var(--navy)">🔧 Section 4 — Technical Questions</span>
+        <span class="tag t-teal">From Roadmap Bank</span>
+      </div>
+      <div style="font-size:.73rem;color:var(--mid);background:var(--teal-lt);padding:7px 12px;border-radius:6px;margin-bottom:12px">
+        📌 Your prepared questions + system-suggested follow-ups. Score each answer.
+      </div>
+      ${TECH_QS_DEMO.map((q,i)=>`
+      <div style="border:1.5px solid var(--slate2);border-radius:8px;padding:12px;margin-bottom:8px;background:var(--white)">
+        <div style="font-size:.78rem;font-weight:700;color:var(--ink);margin-bottom:6px;line-height:1.4">
+          <span style="background:var(--blue);color:#fff;padding:1px 7px;border-radius:4px;font-size:.65rem;margin-right:6px">Q${i+1}</span>
+          ${q.text}
+          <span class="tag t-${q.diff==='Hard'?'red':q.diff==='Easy'?'green':'amber'}" style="margin-left:6px">${q.diff}</span>
+          <span class="tag t-teal" style="margin-left:4px">${q.cat}</span>
+        </div>
+        <textarea class="fta" style="min-height:60px" placeholder="Candidate's answer / your notes on depth, accuracy, examples given…"></textarea>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
+          <span style="font-size:.76rem;font-weight:600;color:var(--ink3)">Quality:</span>
+          <div class="stars" id="tq-${i}">
+            ${[1,2,3,4,5].map(n=>`<span class="star" onclick="starRate('tq-${i}',${n})">★</span>`).join('')}
+          </div>
+          <select class="fs" style="width:185px;font-size:.76rem;padding:5px 8px">
+            <option>— Verdict —</option><option>Answered confidently</option><option>Partially answered</option><option>Struggled but tried</option><option>Could not answer</option>
+          </select>
+        </div>
+      </div>`).join('')}
+    </div>
+
+    <!-- S5: Overall -->
+    <div style="background:var(--slate);border-radius:8px;padding:14px;margin-bottom:14px">
+      <div style="font-size:.8rem;font-weight:700;color:var(--navy);margin-bottom:10px">📊 Section 5 — Overall Assessment</div>
+      ${[['Technical Competency','if-ov1'],['Culture & Team Fit','if-ov2'],['Overall Score','if-ov3']].map(([lbl,id])=>`
+      <div class="sc-row">
+        <div class="sc-label">${lbl}</div>
+        <div class="stars" id="${id}">
+          ${[1,2,3,4,5].map(n=>`<span class="star" onclick="starRate('${id}',${n})">★</span>`).join('')}
+        </div>
+        <select class="fs" style="width:140px;padding:5px 8px;font-size:.75rem">
+          <option>— Rating —</option><option>Excellent</option><option>Good</option><option>Average</option><option>Below Average</option><option>Poor</option>
+        </select>
+      </div>`).join('')}
+      <div class="grid2" style="margin-top:10px">
+        <div class="fg"><div class="flbl">Key Strengths</div>
+          <textarea class="fta" style="min-height:55px" placeholder="What stood out positively?"></textarea></div>
+        <div class="fg"><div class="flbl">Concerns / Gaps</div>
+          <textarea class="fta" style="min-height:55px" placeholder="Any gaps or concerns noted?"></textarea></div>
+      </div>
+      <div class="fg"><div class="flbl">Recruiter Summary Recommendation <span class="req">*</span></div>
+        <textarea class="fta" style="min-height:65px" placeholder="Your overall recommendation and reasoning for pitching or rejecting this candidate…"></textarea></div>
+    </div>
+
+    <!-- Decision -->
+    <div style="background:var(--white);border:2px solid var(--slate2);border-radius:8px;padding:14px">
+      <div style="font-size:.82rem;font-weight:700;color:var(--ink);margin-bottom:10px">Final Internal Decision <span class="req">*</span></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap" id="if-decision-btns">
+        <button class="btn b-green" style="flex:1;min-width:180px;justify-content:center" onclick="submitInterviewDecision('PASS')">✓ Pass — Propose to Client</button>
+        <button class="btn b-red"   style="flex:1;min-width:180px;justify-content:center" onclick="submitInterviewDecision('FAIL')">✕ Fail — Do Not Proceed</button>
+      </div>
+      <div id="if-fail-reason" style="display:none;margin-top:10px">
+        <div class="flbl">Reason for not proceeding <span class="req">*</span></div>
+        <textarea class="fta" id="if-fail-txt" placeholder="Why is this candidate not suitable?"></textarea>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildInterviewSummary(hist) {
+  const dec = hist.decision;
+  const col = dec==='PASS'?'var(--green)':'var(--red)';
+  const bg  = dec==='PASS'?'var(--green-lt)':'var(--red-lt)';
+  return `
+  <div style="background:${bg};border-radius:8px;padding:14px 16px">
+    <div style="font-size:.88rem;font-weight:800;color:${col};margin-bottom:8px">
+      ${dec==='PASS'?'✓ Interview Passed':'✕ Interview Failed'}
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px">
+      <div><span style="font-size:.7rem;color:var(--mid);font-weight:700">Attitude</span>
+        <div>${'★'.repeat(hist.attitudeRating||0)+'☆'.repeat(5-(hist.attitudeRating||0))}</div></div>
+      <div><span style="font-size:.7rem;color:var(--mid);font-weight:700">Communication</span>
+        <div>${'★'.repeat(hist.commRating||0)+'☆'.repeat(5-(hist.commRating||0))}</div></div>
+      <div><span style="font-size:.7rem;color:var(--mid);font-weight:700">Overall</span>
+        <div>${'★'.repeat(hist.overallRating||0)+'☆'.repeat(5-(hist.overallRating||0))}</div></div>
+    </div>
+    ${hist.techAnswers?`<div style="font-size:.76rem;color:var(--mid);font-weight:700;margin-bottom:6px">Technical Answers</div>
+    ${hist.techAnswers.map((a,i)=>`<div style="font-size:.78rem;margin-bottom:5px"><strong>Q${i+1}:</strong> ${a.q} — <span style="color:${col}">${a.verdict}</span></div>`).join('')}`:'' }
+    <div style="margin-top:10px"><button class="btn b-out b-sm" onclick="showEditForm()">View / Edit Full Form</button></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  STAR RATING
+// ═══════════════════════════════════════════════════════════
+function starRate(id, n) {
+  const el = $(id);
+  if(!el) return;
+  el.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('on', i<n));
+  el.dataset.val = n;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ACTION HANDLERS
+// ═══════════════════════════════════════════════════════════
+function advance(targetStep, stageName) {
+  current.step = targetStep;
+  renderSteps();
+  // scroll to new active step
+  setTimeout(() => {
+    const el = $('scard-'+targetStep);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+  }, 100);
+}
+
+function recordStep1(result) {
+  // Capture the selected job from the dropdown
+  const sel = document.getElementById('s1-role');
+  const req = sel ? sel.value : null;
+  const assignedJob = OPEN_JOBS.find(j => j.req === req) || OPEN_JOBS.find(j => j.current);
+
+  current.history[1] = { result, assignedJob };
+
+  if(result === 'Shortlisted') {
+    // If reassigned to a different job, note it
+    const wasReassigned = assignedJob && !assignedJob.current;
+    advance(3, 'active');
+    toast(wasReassigned
+      ? `✓ Shortlisted — reassigned to ${assignedJob.role}`
+      : '✓ Shortlisted');
+  } else {
+    current.step = 2; current.stage = 'rejected';
+    advance(2, 'rejected');
+    toast('Not a fit — add rejection notes','wrn');
+  }
+  selectCandidate(current.ref);
+}
+
+// Live preview when recruiter changes the job dropdown before confirming
+function previewJobChange(sel) {
+  const preview = document.getElementById('s1-job-preview');
+  if(!preview) return;
+  const job = OPEN_JOBS.find(j => j.req === sel.value);
+  if(!job) { preview.style.display = 'none'; return; }
+  const isOriginal = job.current;
+  if(isOriginal) { preview.style.display = 'none'; return; }
+  preview.style.display = 'block';
+  preview.innerHTML = `🔄 <strong>Reassigning</strong> this candidate to <strong>${job.role}</strong> at ${job.client} (${job.loc}). Confirm by clicking Shortlist or Not a Fit.`;
+}
+
+// Undo a rejection — reopen the pipeline at Step 1
+function undoRejection() {
+  current.history[1] = {};
+  current.history[2] = {};
+  current.step  = 1;
+  current.stage = 'active';
+  renderSteps();
+  selectCandidate(current.ref);
+  toast('Pipeline reopened — Step 1 reset', 'inf');
+}
+
+function saveRejection() {
+  const notes = $('s2-notes')?.value.trim();
+  if(!notes) { toast('Add rejection notes before saving','err'); return; }
+  current.history[2] = { notes };
+  current.stage = 'rejected';
+  renderSteps();
+  toast('Rejection notes saved');
+  selectCandidate(current.ref);
+}
+
+function setAPNA(stepN, flag, nextAP, nextNA) {
+  current.history[stepN] = { flag };
+  const nextStep = flag === 'AP' ? nextAP : nextNA;
+  advance(nextStep, 'active');
+  toast(flag==='AP' ? '✓ Applicable — next stage unlocked' : '↷ Not Applicable — stage skipped', 'inf');
+  selectCandidate(current.ref);
+}
+
+function updateResult(stepN, val) { /* live — no action needed */ }
+
+function saveResult(stepN) {
+  const sel = $('s'+stepN+'-result');
+  if(!sel || !sel.value) { toast('Select a result first','err'); return; }
+  const result = sel.value;
+  current.history[stepN] = { result };
+  if(result === 'Pass') {
+    const nextMap = { 4:5, 6:7, 8:9, 12:13 };
+    const next = nextMap[stepN] || stepN+1;
+    advance(next, 'active');
+    toast('✓ Pass');
+  } else {
+    current.stage = 'rejected';
+    renderSteps();
+    toast(result === 'Fail' ? '✕ Failed — pipeline stopped' : '⊘ Did Not Attend — pipeline stopped','wrn');
+  }
+  selectCandidate(current.ref);
+}
+
+function saveResult2(stepN, result) {
+  current.history[stepN] = { result };
+  if(result === 'Pass') {
+    advance(stepN+1, 'active');
+    toast('✓ Pass');
+  } else {
+    current.stage = 'rejected'; renderSteps();
+    toast('✕ Failed — pipeline stopped','wrn');
+  }
+  selectCandidate(current.ref);
+}
+
+function submitInterviewDecision(dec) {
+  if(dec==='FAIL') {
+    $('if-fail-reason').style.display = 'block';
+    // change buttons
+    const btns = $('if-decision-btns');
+    btns.innerHTML = `
+      <button class="btn b-out b-sm" onclick="submitInterviewDecision('PASS')" style="flex:1">← Back to Pass</button>
+      <button class="btn b-red b-sm" style="flex:1;justify-content:center" onclick="confirmInterviewFail()">✕ Confirm Fail</button>`;
+    return;
+  }
+  current.history[6] = { decision:'PASS', attitudeRating:4, commRating:4, overallRating:4 };
+  advance(7, 'active');
+  toast('✓ Interview form submitted — Step 6 complete');
+  selectCandidate(current.ref);
+}
+
+function confirmInterviewFail() {
+  current.history[6] = { decision:'FAIL' };
+  current.stage = 'rejected'; renderSteps();
+  toast('✕ Failed interview — pipeline stopped','wrn');
+  selectCandidate(current.ref);
+}
+
+function showEditForm() { toast('Full form edit mode — use this to update ratings','inf'); }
+
+let _clientSel = [...(current?.history[9]?.clients || [])];
+function updateClientCheck(cb) {
+  if(!current) return;
+  if(!current.history[9]) current.history[9] = { clients:[] };
+  const arr = current.history[9].clients;
+  if(cb.checked) { if(!arr.includes(cb.value)) arr.push(cb.value); }
+  else { const idx=arr.indexOf(cb.value); if(idx>-1) arr.splice(idx,1); }
+}
+
+function savePropose() {
+  if(!current.history[9]?.clients?.length) { toast('Select at least one client','err'); return; }
+  advance(10, 'active');
+  toast('✓ Proposed to ' + current.history[9].clients.join(', '));
+  selectCandidate(current.ref);
+}
+
+function saveClientFeedback(result) {
+  current.history[10] = { result };
+  if(result === 'Shortlisted') {
+    advance(11, 'active');
+    toast('✓ Client shortlisted');
+  } else {
+    current.stage = 'rejected'; renderSteps();
+    toast('✕ Client rejected — pipeline stopped','wrn');
+  }
+  selectCandidate(current.ref);
+}
+
+function saveSchedule(stepN) {
+  const date = $('s'+stepN+'-date')?.value;
+  const time = $('s'+stepN+'-time')?.value || '10:00';
+  if(!date) { toast('Select a date','err'); return; }
+  current.history[stepN] = { date, time };
+  advance(stepN+1, 'active');
+  toast('📅 Scheduled: ' + formatDate(date) + ' at ' + time);
+  selectCandidate(current.ref);
+}
+
+function saveStatus(stepN) {
+  const sel = $('s'+stepN+'-status');
+  if(!sel||!sel.value) { toast('Select a status','err'); return; }
+  current.history[stepN] = { status: sel.value };
+  if(sel.value !== 'In Progress') advance(stepN+1,'active');
+  else renderSteps();
+  toast('Status saved: ' + sel.value);
+  selectCandidate(current.ref);
+}
+
+function saveOffer() {
+  const res = $('s17-res')?.value;
+  if(!res) { toast('Select a response','err'); return; }
+  const reason = $('s17-reason')?.value || '';
+  current.history[17] = { result:res, reason };
+  if(res === 'Yes — Accepted') {
+    advance(18,'active');
+    toast('✓ Offer accepted — set joining date');
+  } else {
+    current.stage = 'rejected'; renderSteps();
+    toast('Offer ' + res.toLowerCase() + ' — pipeline stopped','wrn');
+  }
+  selectCandidate(current.ref);
+}
+
+function saveJoiningDate() {
+  const dt = $('s18-date')?.value;
+  if(!dt) { toast('Select joining date','err'); return; }
+  current.history[18] = { date:dt };
+  advance(19,'active');
+  toast('📅 Target joining date set: ' + formatDate(dt));
+  selectCandidate(current.ref);
+}
+
+function saveFinalStatus(st) {
+  current.history[19] = { status:st };
+  if(st === 'Joined') {
+    current.step = 19; current.stage = 'joined';
+    renderSteps(); selectCandidate(current.ref);
+    toast('🎉 Candidate marked as Joined — placement complete!');
+  } else if(st === 'Backout') {
+    current.stage = 'rejected'; renderSteps(); selectCandidate(current.ref);
+    toast('Backout recorded','wrn');
+  } else {
+    renderSteps(); selectCandidate(current.ref);
+    toast('Status: Yet to Join');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════
+function formatDate(d) {
+  if(!d) return '';
+  try { return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); }
+  catch(e) { return d; }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
